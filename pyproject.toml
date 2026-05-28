@@ -1,0 +1,11 @@
+[project]
+name = "create-storyboard-skill"
+version = "0.1.0"
+description = "Codex skill for continuity-first storyboard production packages."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[tool.ruff]
+line-length = 120
