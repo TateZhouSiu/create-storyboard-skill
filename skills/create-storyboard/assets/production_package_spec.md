@@ -48,6 +48,7 @@ storyboard_projects/<project-slug>/
 │   └── jianying_edit_list.md
 └── final_image_package/
     ├── clip_storyboards/
+    │   └── panels/                    # 干净分镜板视觉源，不是最终 board
     ├── clip_keyframes/
     ├── storyboards_15s/               # 旧项目兼容
     ├── seedance_keyframes/            # 旧项目兼容
@@ -63,7 +64,9 @@ storyboard_projects/<project-slug>/
 - 只有低风险插入镜头、同一机位微表演或用户明确要求时，才允许一个 `CLIP###` 覆盖多个 `SH###`，且必须在 `clip_plan.md` 说明原因。
 - 用户要求“分镜图 / 重新生成分镜图 / SceneDance 输入图”时，默认交付单位是 `CLIP###`，不是全片总览图。
 - 全片总览图、master storyboard sheet、contact sheet 只能作为审阅辅助，不能计入最终 `CLIP###` 分镜图交付，也不能作为 SceneDance 主输入。
-- 如果两镜合并使用，必须先在 `clip_plan.md` 合并成一个明确的 `CLIP###`；然后为这个合并 clip 生成一张干净起始关键帧和一张单 clip 分镜图。不要把两格或多格分镜表作为 SceneDance 主图。
+- 最终 `clip_storyboards/` 必须是生产分镜板，不是图片模型直接生成的氛围板、海报、空 caption 三格图或全片概念图。
+- 图片模型只能生成干净视觉源：start panel、key-action panel、edit-out panel、handoff panel 或 clean keyframe；最终 board 的排版和可读文字必须由本地确定性渲染生成。
+- 如果两镜合并使用，必须先在 `clip_plan.md` 合并成一个明确的 `CLIP###`；然后为这个合并 clip 生成一张干净起始关键帧和一张单 clip 生产分镜板。不要把两格或多格分镜表作为 SceneDance 主图。
 - 每个镜头必须先有动作起点、动作终点、情绪起点、情绪终点、接棒入点、交棒出点和剪辑出点，再写 SceneDance 提示词。
 - 相邻镜头先设计镜头接力，再设计剪辑边界，再生成关键帧。默认使用可剪辑边界，不默认要求首尾帧严格连续。
 - 镜头接力原则：上一 clip 结尾必须交代下一 clip 的空间、运动、视觉线索、遮挡载体或声音线索；下一 clip 开头必须接住这个线索。不能只写“自然衔接”。
@@ -92,6 +95,7 @@ storyboard_projects/<project-slug>/
 05_images/selected/<image-id>__selected.png
 05_images/references/<source-name>.png
 final_image_package/clip_storyboards/<CLIP###>_storyboard_<time-range>.png
+final_image_package/clip_storyboards/panels/<CLIP###>_<start|key|out|handoff>.png
 final_image_package/clip_keyframes/<keyframe-id>.png
 final_image_package/transition_bridges/<boundary-id>_<role>.png
 final_image_package/support_assets/<asset-id>.png
@@ -102,8 +106,11 @@ final_image_package/support_assets/<asset-id>.png
 - 中文提示词生成图放 `05_images/zh/`。
 - 英文提示词生成图放 `05_images/en/`。
 - 最终用于 SceneDance 的干净输入图整理到 `05_images/selected/` 和 `final_image_package/clip_keyframes/`。
-- 最终 clip 分镜图保存到 `final_image_package/clip_storyboards/`，一 clip 一张。
+- 干净 storyboard panel 源图保存到 `final_image_package/clip_storyboards/panels/`。
+- 最终 clip 生产分镜板保存到 `final_image_package/clip_storyboards/`，一 clip 一张。
 - 分镜图可用于审阅和低权重参考；SceneDance 主输入优先使用干净 keyframe。
+- 生产分镜板必须包含可读的 `CLIP ID`、时间范围、`START / KEY ACTION / EDIT OUT`、镜头方法、动作起止、接力线索、剪辑边界、音频桥、参考图组合和风险/备用方案。
+- 生产分镜板的文字字段必须来自 `clip_plan.md`、`shot_cards.md`、`handoff_design_matrix.md`、`edit_boundary_matrix.md` 或 `scenedance_shot_prompts.md`；不要依赖图片模型生成可读文字。
 - 如需总览图，单独保存到 `final_image_package/overview_boards/` 或写入 manifest 的 review-only 区域，不能替代 `clip_storyboards/`。
 - 文件名必须包含图片 ID、语言版本和版本号；失败图使用 `v02`、`v03` 递增，不覆盖。
 
@@ -183,13 +190,13 @@ fallback_plan: ""
 1. 确认画幅、目标时长、平台、类型、风格、主要角色/产品。
 2. 做 `script_analysis.md`：按场、beat、动作复杂度和情绪转折拆解。
 3. 建立角色、场景、道具、风格和连续性 bible。
-4. 先列资产生成清单：人物 360、表情、动作 pose、场景建立/反打、道具/产品、关键帧、分镜图。
+4. 先列资产生成清单：人物 360、表情、动作 pose、场景建立/反打、道具/产品、关键帧、分镜 panel 源图、最终生产分镜板。
 5. 创建 `shot_cards.md`：默认一镜一片段，逐镜头设计时长、起止动作、起止情绪、接棒入点、交棒出点和剪辑目的。
 6. 创建 `reference_input_matrix.md`：每镜头列主输入 keyframe 和辅助参考图组合。
 7. 创建 `handoff_design_matrix.md`：先解决上一镜头如何递出下一镜头、下一镜头如何接住。
 8. 创建 `edit_boundary_matrix.md`：基于接力矩阵解决镜头之间怎么剪，再生成图片。
 9. 写 Image 2 中英文提示词，语言分开。
-10. 生成或整理参考图，先支持资产，再 clean keyframes，再 clip storyboard boards。
+10. 生成或整理参考图，先支持资产，再 clean keyframes，再干净 storyboard panels，最后用确定性本地排版生成 clip storyboard boards。
 11. 写 SceneDance shot prompts 和后期剪辑清单。
 12. 写风险与备用方案。
 13. 输出 image manifest 并验证 promised images。
@@ -206,6 +213,8 @@ fallback_plan: ""
 - 每个相邻边界都有剪辑类型、匹配依据、音频桥和失败备用。
 - 连续性 bible 覆盖人物、服装、发型、道具、空间、轴线、视线、方向、光线、天气、时间状态、色调、画幅。
 - 分镜图没有被当成唯一 SceneDance 主输入。
+- 最终分镜板不是 raw AI-generated board layout；必须由干净 panel/keyframe 确定性排版生成。
+- 每张最终分镜板必须有可读 `CLIP ID`、时间范围、START/KEY ACTION/EDIT OUT、镜头/动作/剪辑/音频/参考图/风险信息，不能有空 caption、乱码字、缺时间码、混多个 clip、海报式单图冒充分镜。
 - `final_image_package/clip_storyboards/` 中的最终分镜图数量等于最终 `CLIP###` 数量；总览图不计入。
 - 中文和英文 Image 2 提示词分开。
 - 所有 promised images 在 manifest 中有路径和状态。

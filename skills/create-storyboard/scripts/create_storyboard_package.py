@@ -323,21 +323,22 @@ IMG2_ZH = """
 【负面约束】不要换脸，不要换衣服，不要多余手指，不要空间方向错误，不要字幕
 【输出路径】05_images/zh/KF_CLIP001_start__zh__v01.png
 
-## CLIP001_storyboard_0-待确认
+## CLIP001_start_panel
 
-【图片用途】SceneDance Clip 分镜图
+【图片用途】SceneDance Clip 分镜 panel 源图
 【项目】待补充
 【Clip】CLIP001，时间轴待补充，时长必须 <=15s
 【参考输入】C001_turnaround / S001_establishing / P001_reference / KF_CLIP001_start
-【画面要求】生成一张制片分镜图，只服务这个 clip；可包含 receive in / start / key action / edit out / handoff 三个或四个画面参考
+【Panel 角色】START / KEY ACTION / EDIT OUT / HANDOFF；一次只生成一个干净 panel
+【画面要求】只生成干净视觉画面，不生成生产板布局、文字栏、表格、caption、箭头说明或可读标签
 【Clip预算】时长、主动作目标、主镜头运动、剪辑安全余量、剪辑点类型待补充
 【镜头内容】接棒入点、起点、关键动作、出点、交棒出点、角色状态、道具位置、情绪变化待补充
-【版式要求】顶部项目名和 Clip ID；第一格标 RECEIVE IN；最后一格标 EDIT OUT / HANDOFF；中部视觉格包含时间码、景别、运镜、动作、声音/剪辑备注
+【构图要求】干净电影画面；无文字；无表格；无多余 panel 边框；适合后续放入确定性 storyboard board 模板
 【连续性锁定】角色脸、服装、场景布局、道具、色彩、光线、轴线、视线、运动方向
 【镜头接力】按 handoff_design_matrix.md；写清上一镜交出的线索、本镜接住的线索、本镜交出的下一镜线索
 【剪辑边界】按 edit_boundary_matrix.md；默认不要求首尾帧连续
-【负面约束】不要生成无关四宫格概念图，不要只给单张电影海报，不要缺少时间轴，不要缺少 Clip ID，不要把一个 clip 塞成多动作混剪，不要让 AI 自行硬插值转场
-【输出路径】final_image_package/clip_storyboards/CLIP001_storyboard_0-待确认.png
+【负面约束】不要生成最终 storyboard board，不要生成全片总览图，不要生成带文字/标签/空 caption 的三格板，不要生成无关四宫格概念图，不要只给单张电影海报，不要把一个 clip 塞成多动作混剪，不要让 AI 自行硬插值转场
+【输出路径】final_image_package/clip_storyboards/panels/CLIP001_start.png
 """
 
 
@@ -377,21 +378,22 @@ Technical requirements: high detail, clean frame, no table text, suitable as a v
 Negative constraints: no face change, no outfit change, no extra fingers, no wrong screen direction, no subtitles.
 Output path: 05_images/en/KF_CLIP001_start__en__v01.png.
 
-## CLIP001_storyboard_0-to-confirm
+## CLIP001_start_panel
 
-Purpose: final SceneDance clip storyboard image.
+Purpose: clean SceneDance clip storyboard panel source.
 Project: to be filled.
 Clip: CLIP001 and time range to be filled; duration must be <=15s.
 Reference inputs: C001_turnaround / S001_establishing / P001_reference / KF_CLIP001_start.
-Image requirement: generate one production storyboard board for this clip only, with receive-in, start, key action, edit-out, and handoff cells when useful.
+Panel role: START / KEY ACTION / EDIT OUT / HANDOFF; generate one clean panel at a time.
+Image requirement: generate clean visual imagery only. Do not generate the final storyboard board layout, caption boxes, table text, arrows, or readable labels.
 Clip budget: to be filled with duration, main action objective, main camera movement, edit handles, and cut type.
 Shot content: receiver-in, start, key action, edit-out, handoff-out, character state, prop position, and emotion change to be filled.
-Layout requirement: project title and Clip ID at top; first cell labeled RECEIVE IN; last cell labeled EDIT OUT / HANDOFF; visual cells with timecode, shot size, camera movement, action, sound/edit notes.
+Composition requirement: clean cinematic frame, no text, no tables, no extra panel borders, suitable for deterministic storyboard board assembly.
 Continuity locks: identity, wardrobe, scene layout, prop design, color, lighting, axis, eyeline, screen direction.
 Shot handoff: follow handoff_design_matrix.md; state what the prior shot gives, what this shot receives, and what this shot gives to the next shot.
 Edit boundary: follow edit_boundary_matrix.md; no continuous frame match unless required.
-Negative constraints: no unrelated four-panel concept art, no single poster image, no missing timecodes, no missing Clip ID, no overloaded multi-action clip, no AI-invented interpolation transition.
-Output path: final_image_package/clip_storyboards/CLIP001_storyboard_0-to-confirm.png.
+Negative constraints: do not generate a final storyboard board, no text labels, no empty caption boxes, no unrelated four-panel concept art, no single poster image, no overloaded multi-action clip, no AI-invented interpolation transition.
+Output path: final_image_package/clip_storyboards/panels/CLIP001_start.png.
 """
 
 
@@ -551,11 +553,19 @@ JIANYING_EDIT_LIST = """
 IMAGE_MANIFEST = """
 # 图片清单
 
-## Clip 分镜图
+## Clip 生产分镜板
 
-| Clip | Shot | 时间 | 图片 | 参考输入 | 状态 |
-| --- | --- | --- | --- | --- | --- |
-| CLIP001 | SH001 | 待确认 | final_image_package/clip_storyboards/CLIP001_storyboard_0-待确认.png | C001/S001/P001/KF_CLIP001_start | pending |
+| Clip | Shot | 时间 | 图片 | 视觉源 | 文本来源 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| CLIP001 | SH001 | 待确认 | final_image_package/clip_storyboards/CLIP001_storyboard_0-待确认.png | panels/CLIP001_start.png / panels/CLIP001_key.png / panels/CLIP001_out.png | shot_cards / handoff / edit boundary / scenedance prompts | pending |
+
+## Clip 分镜 panel 源图
+
+| Clip | Shot | Panel | 图片 | 状态 |
+| --- | --- | --- | --- | --- |
+| CLIP001 | SH001 | START | final_image_package/clip_storyboards/panels/CLIP001_start.png | pending |
+| CLIP001 | SH001 | KEY ACTION | final_image_package/clip_storyboards/panels/CLIP001_key.png | pending |
+| CLIP001 | SH001 | EDIT OUT | final_image_package/clip_storyboards/panels/CLIP001_out.png | pending |
 
 ## SceneDance Clip 关键帧
 
@@ -581,10 +591,12 @@ IMAGE_MANIFEST = """
 ## 交付规则
 
 - 每个 SceneDance clip 必须有干净起始关键帧。
-- 每个 clip 必须有一张分镜图，保存到 `final_image_package/clip_storyboards/`。
-- 分镜图用于审阅和低权重参考，不作为唯一视频主输入。
+- 每个 clip 必须有一张确定性排版的生产分镜板，保存到 `final_image_package/clip_storyboards/`。
+- 图片模型只生成干净 panel/keyframe 源图；最终 board 的可读文字和版式必须由本地确定性渲染生成。
+- 生产分镜板用于审阅和低权重参考，不作为唯一视频主输入。
 - 每个相邻 clip 必须有一条 `handoff_design_matrix.md` 记录。
 - 每个相邻 clip 必须有一条 `edit_boundary_matrix.md` 记录。
+- 最终 board 不能有空 caption、乱码字、缺 Clip ID、缺时间范围、缺 START/KEY ACTION/EDIT OUT、缺剪辑边界、混入多个 clip 或海报式单图冒充分镜。
 - 交付前必须把所有 `pending` 改成实际完成状态或明确阻塞原因。
 """
 
@@ -615,6 +627,7 @@ def main() -> int:
         "05_images/references",
         "06_delivery",
         "final_image_package/clip_storyboards",
+        "final_image_package/clip_storyboards/panels",
         "final_image_package/clip_keyframes",
         "final_image_package/storyboards_15s",
         "final_image_package/seedance_keyframes",

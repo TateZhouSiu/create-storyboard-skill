@@ -85,7 +85,10 @@
 | KF_CLIP001_start | Clip 起始关键帧 | CLIP001 | SceneDance 主输入 | 入点画面 | 必需 |  |  |  |  |
 | KF_CLIP001_key | Clip 关键动作帧 | CLIP001 | 动作中段参考 | 动作峰值 | 视情况 |  |  |  |  |
 | KF_CLIP001_out | Clip 出点关键帧 | CLIP001 | 剪辑出点参考 | 可剪切结尾 | 视情况 |  |  |  |  |
-| CLIP001_storyboard_0-6s | Clip 分镜图 | CLIP001 | 制片审阅 | start/key/out 或单镜头表 | 必需 |  |  |  |  |
+| CLIP001_start_panel | Clip 分镜 panel 源图 | CLIP001 | 最终分镜板视觉源 | START 干净画面，无文字 | 必需 |  |  |  |  |
+| CLIP001_key_panel | Clip 分镜 panel 源图 | CLIP001 | 最终分镜板视觉源 | KEY ACTION 干净画面，无文字 | 必需 |  |  |  |  |
+| CLIP001_out_panel | Clip 分镜 panel 源图 | CLIP001 | 最终分镜板视觉源 | EDIT OUT 干净画面，无文字 | 必需 |  |  |  |  |
+| CLIP001_storyboard_0-6s | Clip 生产分镜板 | CLIP001 | 制片审阅与生产统筹 | 确定性排版，含可读镜头/动作/剪辑信息 | 必需 |  |  |  |  |
 
 ## 6. 分镜总表
 
@@ -188,9 +191,19 @@ fallback_plan: "改成更短镜头 / 切道具特写 / 插入反应镜头 / 重�
 
 ## 13. Clip 分镜图表
 
-| 分镜图 ID | Clip ID | 时间轴 | Clip 时长 | 参考输入图 | 生成方式 | 图片路径 | 完成状态 |
+### 13.1 Clean Panel 源图
+
+| Panel ID | Clip ID | Panel 角色 | 时间点 | 参考输入图 | 生成方式 | 图片路径 | 完成状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CLIP001_storyboard_0-6s | CLIP001 | 0-6s | 6s | C001_turnaround / S001_establishing / KF_CLIP001_start | Image 2 直接生成；第一格标 `RECEIVE IN`，最后一格标 `EDIT OUT / HANDOFF`；用于审阅，不是唯一主输入 | final_image_package/clip_storyboards/CLIP001_storyboard_0-6s.png | pending |
+| CLIP001_start_panel | CLIP001 | START | 0s | C001_turnaround / S001_establishing / KF_CLIP001_start | Image 2 生成干净视觉 panel；禁止文字、表格、caption 和多 clip overview | final_image_package/clip_storyboards/panels/CLIP001_start.png | pending |
+| CLIP001_key_panel | CLIP001 | KEY ACTION | 2-5s | C001_turnaround / S001_establishing / KF_CLIP001_key | Image 2 生成干净视觉 panel；禁止文字、表格、caption 和多 clip overview | final_image_package/clip_storyboards/panels/CLIP001_key.png | pending |
+| CLIP001_out_panel | CLIP001 | EDIT OUT / HANDOFF | 6s | C001_turnaround / S001_establishing / KF_CLIP001_out | Image 2 生成干净视觉 panel；禁止文字、表格、caption 和多 clip overview | final_image_package/clip_storyboards/panels/CLIP001_out.png | pending |
+
+### 13.2 Final Production Board
+
+| 分镜板 ID | Clip ID | 时间轴 | Clip 时长 | 视觉 panel | 文本来源 | 生成方式 | 图片路径 | 完成状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CLIP001_storyboard_0-6s | CLIP001 | 0-6s | 6s | CLIP001_start_panel / CLIP001_key_panel / CLIP001_out_panel | `shot_cards.md` / `handoff_design_matrix.md` / `edit_boundary_matrix.md` / `scenedance_shot_prompts.md` | 本地确定性排版；必须包含可读 Clip ID、时间、START/KEY ACTION/EDIT OUT、镜头、动作、剪辑、音频桥、参考图和风险信息 | final_image_package/clip_storyboards/CLIP001_storyboard_0-6s.png | pending |
 
 ## 14. 后期剪辑计划
 
@@ -208,7 +221,8 @@ fallback_plan: "改成更短镜头 / 切道具特写 / 插入反应镜头 / 重�
 
 | 类型 | 应交付数量 | 实际路径 | 状态 |
 | --- | --- | --- | --- |
-| Clip 分镜图 | Clip 数量 | final_image_package/clip_storyboards/ | pending |
+| Clip 生产分镜板 | Clip 数量 | final_image_package/clip_storyboards/ | pending |
+| Clip 分镜 panel 源图 | Clip 数量 × 3 起 | final_image_package/clip_storyboards/panels/ | pending |
 | Clip 起始关键帧 | Clip 数量 | final_image_package/clip_keyframes/ | pending |
 | 角色/场景/道具参考图 | 资产清单数量 | final_image_package/support_assets/ | pending |
 | 图片清单 | 1 | final_image_package/image_manifest.md | pending |

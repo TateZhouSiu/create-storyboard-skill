@@ -88,7 +88,7 @@ The important boundary is:
 script or concept -> continuity bibles -> shot cards -> handoff/edit matrices -> prompts -> generated images/video -> edit plan
 ```
 
-Storyboard boards are review and reference artifacts. Clean keyframes are the preferred primary inputs for SceneDance/Seedance.
+Storyboard boards are review and reference artifacts. Clean keyframes are the preferred primary inputs for SceneDance/Seedance. Final production boards should be assembled deterministically from clean panels/keyframes and project metadata, not accepted as raw AI-generated board layouts.
 
 ## Status
 

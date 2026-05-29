@@ -3,7 +3,7 @@
 ## 1. Img2 中文提示词结构
 
 ```text
-【图片用途】<角色一致性 / 表情表 / 动作姿势 / 场景建立 / 场景反打 / 产品英雄图 / 道具参考 / Clip 起始关键帧 / Clip 关键动作帧 / Clip 出点关键帧 / Clip 接力关键帧 / Clip 分镜图>
+【图片用途】<角色一致性 / 表情表 / 动作姿势 / 场景建立 / 场景反打 / 产品英雄图 / 道具参考 / Clip 起始关键帧 / Clip 关键动作帧 / Clip 出点关键帧 / Clip 接力关键帧 / Clip 分镜 panel 源图>
 【主体 ID】<C001 / S001 / P001 / CLIP001>
 【生产目的】<这张图将如何稳定 SceneDance 生成或剪辑衔接>
 【连续性锁定】<脸型、发型、服装、道具、空间布局、轴线、视线方向、运动方向、光线、天气、时间状态>
@@ -22,7 +22,7 @@
 ## 2. Img2 English Prompt Structure
 
 ```text
-Purpose: <character sheet / expression sheet / action pose sheet / scene establishing / reverse angle / product hero / prop reference / clip start frame / key-action frame / edit-out frame / handoff frame / clip storyboard board>.
+Purpose: <character sheet / expression sheet / action pose sheet / scene establishing / reverse angle / product hero / prop reference / clip start frame / key-action frame / edit-out frame / handoff frame / clean storyboard panel source>.
 Subject ID: <C001 / S001 / P001 / CLIP001>.
 Production purpose: <how this image stabilizes SceneDance generation or edit continuity>.
 Continuity locks: <face, hairstyle, wardrobe, props, scene layout, axis, eyeline, screen direction, light, weather, time state>.
@@ -180,30 +180,54 @@ Risk: <identity jump, object jump, rhythm break, axis flip, eyeline mismatch, li
 Fallback cut: <switch to insert/reaction/prop close-up/empty shot/rebuild keyframe; do not rely on vague AI interpolation>.
 ```
 
-## 9. Image 2 Clip 分镜图提示词结构
+## 9. Image 2 Clip 分镜 panel 源图提示词结构
 
-最终分镜图必须由 Image 2 直接生成，且一张图只覆盖一个 SceneDance clip。它用于审阅和生产统筹，不应作为唯一视频主输入。
+Image 2 只负责生成干净的 storyboard panel 源图，不负责最终生产分镜板排版、可读文字、表格、caption 或标签。
 
-禁止把全片多个 `CLIP###` 合在一张最终分镜图里交付。全片总览图只能作为 review-only 辅助图；用户要求“分镜图 / 重新生成分镜图”时，默认要逐个 `CLIP###` 生成。若两个镜头被合并，必须先在 `clip_plan.md` 把它们合并为一个明确的 `CLIP###`，再生成该合并 clip 的单张分镜图和干净主关键帧。
+最终 `final_image_package/clip_storyboards/<CLIP###>_storyboard_<time-range>.png` 必须由本地确定性排版生成：把 clean panels/keyframes 放入固定版式，再从 `shot_cards.md`、`handoff_design_matrix.md`、`edit_boundary_matrix.md` 和 `scenedance_shot_prompts.md` 渲染可读文字。不要接受图片模型直接生成的带文字三格板作为最终交付。
+
+禁止把全片多个 `CLIP###` 合在一张最终分镜图里交付。全片总览图只能作为 review-only 辅助图；用户要求“分镜图 / 重新生成分镜图”时，默认要逐个 `CLIP###` 交付最终生产板。若两个镜头被合并，必须先在 `clip_plan.md` 把它们合并为一个明确的 `CLIP###`，再生成该合并 clip 的干净主关键帧、干净 panel 源图和最终生产分镜板。
 
 ```text
-【图片用途】SceneDance Clip 分镜图
+【图片用途】SceneDance Clip 分镜 panel 源图
 【项目】<项目名>
 【Clip】<CLIP###，时间轴，例如 0-6s，时长必须 <=15s>
 【参考输入】<明确列出已加载或已附加的角色图、场景图、道具图、关键帧图>
-【画面要求】生成一张只服务此 clip 的制片分镜图；可包含 receive in / start / key action / edit out / handoff 画面参考
+【Panel 角色】<START / KEY ACTION / EDIT OUT / HANDOFF；一次只生成一个干净 panel，或生成无文字的 panel strip 源图>
+【画面要求】生成只服务此 clip 的干净视觉画面；不要生成生产板布局、文字栏、表格、caption、箭头说明或可读标签
 【Clip预算】<clip 时长、主动作目标、主镜头运动、剪辑安全余量、剪辑点类型>
-【镜头内容】<接棒入点、起点、关键动作、出点画面、交棒出点、角色状态、道具位置、情绪变化>
-【版式要求】顶部项目名和 Clip ID；第一格明确标注 RECEIVE IN；最后一格明确标注 EDIT OUT / HANDOFF；中部视觉格包含时间码、景别、运镜、动作、声音/剪辑备注
+【镜头内容】<接棒入点、起点、关键动作、出点画面或交棒出点；角色状态、道具位置、情绪变化>
+【构图要求】<干净电影画面；无文字；无表格；无多余 panel 边框；适合后续放入确定性 storyboard board 模板>
 【连续性锁定】<角色脸、服装、场景布局、道具、色彩、光线、轴线、视线、运动方向>
 【镜头接力】<上一镜交出的线索、本镜接住的线索、本镜交出的下一镜线索；用空间、运动、遮挡、构图、光线或声音表达>
 【剪辑边界】<上一镜出点、下一镜入点、剪辑类型；默认不要求首尾帧连续>
 【详细度】<普通 / 详细 / 极详细；复杂动作、情绪反转、产品特写必须提高详细度>
-【负面约束】不要生成全片总览图，不要把多个 CLIP 合在一张最终分镜图里，不要生成无关四宫格概念图，不要只给单张电影海报，不要缺少时间轴，不要缺少 Clip ID，不要无关角色，不要复刻现有 IP，不要把一个 clip 塞成多动作混剪，不要让 AI 自行硬插值转场
-【输出路径】final_image_package/clip_storyboards/<CLIP###>_storyboard_<time-range>.png
+【负面约束】不要生成最终 storyboard board，不要生成全片总览图，不要生成带文字/标签/空 caption 的三格板，不要生成无关四宫格概念图，不要只给单张电影海报，不要无关角色，不要复刻现有 IP，不要把一个 clip 塞成多动作混剪，不要让 AI 自行硬插值转场
+【输出路径】final_image_package/clip_storyboards/panels/<CLIP###>_<start|key|out|handoff>.png
 ```
 
-## 10. 通用负面提示词
+## 10. Final Storyboard Board 确定性排版要求
+
+最终生产分镜板不是 Image 2 prompt 产物；它由本地可控渲染生成，输出到：
+
+```text
+final_image_package/clip_storyboards/<CLIP###>_storyboard_<time-range>.png
+```
+
+每张最终板必须包含：
+
+- Header：项目名、`CLIP ID`、时间范围、场景、地点、时间、天气、风格、画幅、色调。
+- Visual panels：`START`、`KEY ACTION`、`EDIT OUT`，可选 `HANDOFF`。
+- Camera block：景别、镜头运动、构图、焦点、屏幕方向。
+- Action block：动作起点、动作过程、动作终点/出点、情绪起点/终点。
+- Edit block：剪辑出点、建议剪辑类型、音频桥、环境声、对白/音效提示。
+- Continuity block：接棒入点、交棒出点、参考图组合、风险和失败备用。
+
+失败即重做：
+
+- 空 caption 区、占位文字、乱码、缺少 `CLIP ID`、缺时间范围、缺 START/KEY/EDIT OUT、缺剪辑边界、缺音频桥、缺参考图组合、混入多个 clip、海报式单图冒充分镜、全片 overview 冒充分镜。
+
+## 11. 通用负面提示词
 
 ```text
 不要换脸，不要改变年龄，不要改变发型，不要改变服装，不要改变产品包装，不要 logo 变形，不要文字乱码，不要多余手指，不要畸形手，不要肢体穿模，不要场景突然变化，不要光线跳变，不要轴线反转，不要视线错乱，不要运动方向错乱，不要过度磨皮，不要低清晰度，不要水印，不要字幕。

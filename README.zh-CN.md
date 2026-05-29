@@ -88,7 +88,7 @@ Agent runtime 与系统平台说明见 `skills/create-storyboard/references/runt
 剧本或创意 -> 连续性 bible -> shot cards -> 接力/剪辑矩阵 -> prompts -> 生成图/视频 -> 剪辑计划
 ```
 
-分镜图主要用于审阅和参考。SceneDance/Seedance 主输入优先使用干净 keyframe。
+分镜图主要用于审阅和参考。SceneDance/Seedance 主输入优先使用干净 keyframe。最终生产分镜板应由干净 panel/keyframe 和项目元数据确定性排版生成，不应直接接受图片模型生成的带文字 board layout。
 
 ## 状态
 

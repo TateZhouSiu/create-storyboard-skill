@@ -26,7 +26,7 @@ Always optimize for:
 - Use a multimodal model when the task includes reference images, character sheets, keyframes, storyboard boards, or generated video/image review.
 - Use a strong reasoning model for real production packages. The author-known-good profile is macOS, Codex-style local agent, GPT-5.5-class reasoning, and `xhigh` reasoning for complex packages.
 - Use `high` reasoning for normal production work; use `xhigh` when available for long-form stories, multi-scene continuity, or dense handoff/edit matrices.
-- Smaller models may run the scaffold but are more likely to weaken continuity, handoff logic, bilingual prompt consistency, or QA decisions.
+- Smaller models may run the scaffold but are more likely to weaken continuity, handoff logic, bilingual prompt consistency, deterministic board assembly, or QA decisions.
 - For macOS/Windows/Linux setup details, read `references/runtime-and-platform.md` before promising reproducibility to a user.
 
 ## Hard Rules
@@ -36,6 +36,10 @@ Always optimize for:
 - A user request for "分镜图", "重新生成分镜图", "storyboard images", or "SceneDance inputs" means per-clip deliverables by default. Do not satisfy it with one full-film overview board unless the user explicitly asks for an overview/contact sheet.
 - A full-film overview board, master storyboard sheet, or contact sheet is only for review. It is not a final SceneDance storyboard image and must not be counted as delivered `CLIP###` storyboard output.
 - Every final storyboard image must cover exactly one SceneDance generation unit: `final_image_package/clip_storyboards/<CLIP###>_storyboard_<time-range>.png`.
+- Final storyboard boards must be production boards, not AI-generated mood boards. Do not ask an image model to generate the final board layout, labels, captions, tables, or readable production text.
+- Image models may generate only clean visual sources for storyboard boards: start panel, key-action panel, edit-out panel, handoff panel, or clean keyframes. Assemble the final storyboard board with deterministic local layout code, HTML/CSS screenshot, a design tool, or another controllable renderer.
+- A final storyboard board must contain readable, deterministic production metadata: `CLIP ID`, time range, duration, scene/location, aspect ratio, tone/style, `START`, `KEY ACTION`, `EDIT OUT`, camera method, action start/end, emotion start/end, handoff-out, edit boundary, audio bridge, risk/fallback, and reference-image combination.
+- Reject and regenerate/rebuild any storyboard board that has empty caption areas, missing `CLIP ID`, missing time range, missing start/key/edit-out structure, unreadable/garbled metadata, mixed multiple clips, poster-like composition, or lacks edit/handoff information.
 - Durations are story-driven. Do not split by fixed totals such as 4 x 15s for a minute. Use `2-4s` for inserts/reactions, `4-7s` for clear physical actions, `8-12s` for sustained performance or atmosphere, and `12-15s` only for stable long takes.
 - Every shot must define: purpose, duration, shot size, camera movement, composition, character state, action start/end, emotion start/end, receiver-in state, handoff-out state, motion vector, spatial bridge, occlusion carrier, visual bridge, reference images, SceneDance prompt, previous transition, next transition, edit note, risk, and fallback.
 - Build the continuity bible before writing final prompts. Lock identity, wardrobe, hair, props, scene geography, 180-degree axis, eyelines, screen direction, light, weather, time state, color, aspect ratio, lens language, and key object positions.
@@ -45,7 +49,7 @@ Always optimize for:
 - Do not ask SceneDance to solve complex multi-person blocking, multiple camera cuts, or too many action beats inside one generation. Split with close-ups, inserts, reactions, props, or atmosphere shots.
 - Camera movement must be chosen for story and SceneDance stability, not repeated by habit. Use static shots only when motivated; consider tracking, lateral move, foreground occlusion push, pull-back reveal, handheld micro-move, POV, over-shoulder, low/high angle, door-frame peek, prop-led move, light-led move, or UI foreground occlusion when they serve the handoff.
 - A storyboard board is not the main SceneDance input if it contains text/grid/multiple cells. The primary video input should be a clean keyframe from `final_image_package/clip_keyframes/` or `05_images/selected/`.
-- If two neighboring shots are merged because their total duration is `<=15s`, they become one explicit `CLIP###` in `clip_plan.md`. Generate one clean start keyframe and one single-clip storyboard for that merged clip; do not feed SceneDance a two-panel or multi-shot sheet as the primary image.
+- If two neighboring shots are merged because their total duration is `<=15s`, they become one explicit `CLIP###` in `clip_plan.md`. Generate one clean start keyframe and one single-clip production storyboard board for that merged clip; do not feed SceneDance a two-panel or multi-shot board as the primary image.
 - If the user has not specified aspect ratio, ask one concise question before final prompts or image generation. If target duration is not inferable, ask before final shot planning.
 
 ## Standard Workflow
@@ -64,7 +68,7 @@ Always optimize for:
 7. Build `handoff_design_matrix.md` for every neighboring shot before final prompts. The previous clip must plant the next clip's space, motion, visual token, or sound cue; the next clip must begin by receiving it.
 8. Build the edit boundary matrix from the handoff matrix. Use continuity editing: action match, eyeline match, screen direction, composition/rhythm match, shot-size progression, reaction, insert, cutaway, occlusion, J-cut, and L-cut.
 9. Write Image 2 prompts in separate Chinese and English files. Do not mix languages in the same generation prompt.
-10. Generate or prepare reference images first when image generation is requested. Then generate clean keyframes and one storyboard board per `CLIP###`. Do not generate a full-film overview board unless explicitly requested as an extra review image.
+10. Generate or prepare reference images first when image generation is requested. Generate clean visual panels/keyframes first, then assemble one deterministic production storyboard board per `CLIP###`. Do not use an AI-generated board layout as final output, and do not generate a full-film overview board unless explicitly requested as an extra review image.
 11. Write SceneDance shot prompts: selected image, duration, receiver-in state, action start/end, emotion start/end, camera movement, continuity locks, handoff-out state, edit-out visual token, next-scene clue, edit handles, audio bridge, and avoid list.
 12. Write post-edit materials: SceneDance usage list, edit continuity notes, Jianying/CapCut edit plan, risk/fallback plan, and image manifest.
 13. Validate: every clip is `<=15s`, every shot has a handoff plan and boundary plan, every shot has a primary input image ID, every promised image path is tracked, and no recurring identity/space/style lock is missing.
@@ -196,10 +200,24 @@ When generating images:
 - Generate English-prompt images into `05_images/en/`.
 - Put selected clean SceneDance inputs into `05_images/selected/`.
 - Put final clean clip keyframes into `final_image_package/clip_keyframes/`.
-- Put final clip storyboard boards into `final_image_package/clip_storyboards/`.
+- Put generated clean storyboard panel sources into `final_image_package/clip_storyboards/panels/` or another clearly named panel-source folder.
+- Put deterministic final clip storyboard boards into `final_image_package/clip_storyboards/`.
 - Put character, scene, product, prop, expression, and pose references into `final_image_package/support_assets/`.
 - Keep filenames traceable: `<image-id>__zh__v01.png`, `<image-id>__en__v01.png`, `<image-id>__selected.png`.
 - If direct filesystem saving is unavailable from the image tool, still create prompt files and record intended output paths. Mark image generation as blocked instead of implying reference-conditioned images exist.
+
+## Storyboard Board Contract
+
+Final `clip_storyboards/` files are deterministic production boards:
+
+- Each board covers exactly one `CLIP###`.
+- Each board uses clean visual panels or keyframes as image inputs; the board layout and all readable text are rendered by local deterministic tooling.
+- Required visual panels: `START` / `KEY ACTION` / `EDIT OUT`. Add `RECEIVE IN` or `HANDOFF` only when it clarifies the boundary.
+- Required readable fields: project/title, `CLIP ID`, time range, duration, scene/location, aspect ratio, style/tone, camera method, action start, key action, edit-out state, emotion start/end, receiver-in, handoff-out, edit type, audio bridge, reference-image combination, risk/fallback.
+- Required source mapping: each visual panel must map back to a keyframe/panel path and each text field must come from `clip_plan.md`, `shot_cards.md`, `handoff_design_matrix.md`, `edit_boundary_matrix.md`, or `scenedance_shot_prompts.md`.
+- Do not leave blank text boxes or placeholder captions in the final board.
+- Do not rely on generated in-image text for production metadata. If an image model creates text, treat it as decorative noise and replace the board with a deterministic render.
+- Do not call a final board complete until it can be read by a human editor without opening the Markdown files.
 
 ## Validation Before Delivery
 
@@ -218,6 +236,9 @@ Before finalizing:
 - every recurring character/product/scene uses bible IDs
 - Chinese and English Image 2 prompts are separated
 - storyboard boards are not treated as the only SceneDance video input
+- storyboard boards were assembled deterministically from clean panels/keyframes, not accepted as raw AI-generated board layouts
+- every final storyboard board contains readable `CLIP ID`, time range, start/key/edit-out structure, camera/action/edit metadata, handoff, edit boundary, audio bridge, reference-image combination, and risk/fallback
+- every final storyboard board has no blank caption areas, placeholder labels, missing timecode, mixed-clip layout, poster-like composition, or garbled production text
 - all promised images are present or explicitly marked blocked
 - final storyboard image count equals the final `CLIP###` count; overview/contact sheet images do not count
 - `final_image_package/image_manifest.md` lists every delivered image and purpose
